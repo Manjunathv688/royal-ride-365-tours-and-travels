@@ -1,89 +1,229 @@
-import { BlogArticle } from '../types';
+import React, { useState, useEffect } from 'react';
+import { Phone, CheckCircle, MessageSquare, Mail, Award, Clock, ArrowRight, X } from 'lucide-react';
 
-export const blogArticlesList: BlogArticle[] = [
-  {
-    id: "guide-1",
-    title: "10 Essential Tips for First-Time Travelers to Kashmir",
-    slug: "tips-first-time-kashmir",
-    category: "Travel Guides",
-    excerpt: "Preparing for your trip to the paradise on Earth? Read our curated guide on packing, local permits, houseboat cruises, and cellular connectivity in Srinagar.",
-    content: `Kashmir is truly the 'Paradise on Earth'. However, traveling to Kashmir as a first-timer requires careful planning due to its high altitude geography and unique regulatory rules. Here are the top 5 pieces of advice from Royal Ride 365:
-    
-1. Prepaid vs Postpaid Cellular Connectivity: Please note that only POSTPAID mobile connections work in the Jammu & Kashmir region due to local security guidelines. If you carry a prepaid SIM, it will immediately lose signal. We recommend high-performing networks like Airtel postpaid, Jio postpaid, or BSNL postpaid for continuous connectivity.
+// Official company numbers
+export const PHONE_PRIMARY = "+917899447408";
+export const PHONE_SECONDARY = "+916360267575";
+export const PHONE_PRINT_PRIMARY = "+91 78994 47408";
+export const PHONE_PRINT_SECONDARY = "+91 63602 67575";
+export const EMAIL_OFFICIAL = "royalride365tours@gmail.com";
+export const ADDR_OFFICIAL = "No 95, Anugraha Nilaya, Behind Ice Factory, Ramareddy Layout, Devasandra, Bangalore - 560036, Karnataka, India";
 
-2. Packing Guideline: Even in mid-summer, nights in Gulmarg and Sonamarg can drop below 10°C. Ensure you pack a lightweight windbreaker, a cozy fleece, and thermal layers, alongside sturdy walking shoes for the beautiful meadow exploration.
+/**
+ * Floating WhatsApp Widget
+ */
+export function WhatsAppFloating({ onOpenEnquiry }: { onOpenEnquiry: (dest?: string) => void }) {
+  const [showTooltip, setShowTooltip] = useState(false);
 
-3. Houseboat Etiquette: While staying at a Dal Lake Houseboat in Srinagar is a magical, royal experience (included in all our main Kashmir luxury packages), remember that Shikaras act as the local taxi system. Establish your rates or let Royal Ride 365 coordinate these transfers natively to avoid unnecessary local surcharge inflation.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTooltip(true);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, []);
 
-4. Gulmarg Gondola Pre-booking: The Gulmarg Gondola (one of the highest cable cars globally) tickets sell out weeks in advance. Always provide your booking dates to our Bangalore executive so we can pre-schedule your Phase 1 and Phase 2 boarding passes instantly!`,
-    image: "https://images.unsplash.com/photo-1566228015668-4c45dbc4e2f5?auto=format&fit=crop&w=600&q=80",
-    publishedDate: "2026-05-10",
-    author: "Mr. Vinay R., Bangalore Desk",
-    readTime: "5 min read",
-    tags: ["Kashmir", "Srinagar", "Gulmarg", "Travel Guide"]
-  },
-  {
-    id: "visa-1",
-    title: "Latest Thailand & Dubai Visa Eligibility Guidelines for Indian Passport Holders",
-    slug: "thailand-dubai-visa-update",
-    category: "Visa Updates",
-    excerpt: "Get the latest updates on visa-on-arrival, fee waivers, e-visa processing times, and financial document requirements for Dubai and Thailand.",
-    content: `Great news for passionate globe-trotters hailing from Bangalore! The visa guidelines for premier international destinations like Dubai and Thailand have been significantly streamlined. Here is the latest digest from the Royal Ride 365 Visa Services Desk:
+  const openWhatsApp = () => {
+    const text = encodeURIComponent("Hello Royal Ride 365! I would like to plan a tour package. Please share your popular itineraries and customized pricing details.");
+    window.open(`https://wa.me/917899447408?text=${text}`, '_blank');
+  };
 
-**1. Thailand Visa-Free & Visa on Arrival Schemes:**
-Thailand has temporarily extended its beautiful visa-free entry program for visitors holding Indian passports. Travelers can enter Thailand for tourism purposes up to 30 days without any pre-arrival visa fee. You simply present your confirmed return tickets, hotel bookings, and cash reserves (at least 10,000 THB per traveler or equivalent) at Bangkok or Phuket immigration. Our handpicked Thailand holiday packages are designed to format all documents exactly in compliance.
+  return (
+    <div className="fixed bottom-20 right-6 z-50 flex flex-col items-end gap-2" id="whatsapp-floating-action">
+      {showTooltip && (
+        <div className="bg-white text-slate-800 text-xs font-bold py-2 px-3 rounded-xl shadow-2xl border border-slate-100 flex items-center gap-1.5 animate-bounce relative max-w-xs">
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          Ask Bangalore Tour Specialist!
+          <button 
+            onClick={() => setShowTooltip(false)} 
+            className="text-slate-400 hover:text-slate-600 ml-1 font-black"
+          >
+            ×
+          </button>
+          {/* Caret */}
+          <div className="absolute right-4 bottom-[-6px] w-3 h-3 bg-white border-r border-b border-slate-100 rotate-45"></div>
+        </div>
+      )}
+      <button
+        onClick={openWhatsApp}
+        className="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-3xl hover:bg-emerald-600 transition-all duration-300 hover:scale-110 relative"
+        title="Chat on WhatsApp"
+        aria-label="WhatsApp Support"
+      >
+        <MessageSquare className="w-8 h-8 fill-white" />
+        <span className="absolute top-0 right-0 flex h-3 w-3">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+        </span>
+      </button>
+    </div>
+  );
+}
 
-**2. Dubai (UAE) e-Visa & Tourist Visas:**
-Dubai remains the gold-standard. Currently, 30-day and 60-day tourist visas are approved online in just 24 to 72 hours.
-- Documents needed: Color scanned copy of the first & last passport page, passport-size photograph with white background, and panic-free booking via Royal Ride 365.
-- Indian passport credentials carrying a valid US Tourist (B1/B2) Visa or green cards can enjoy visa-on-arrival in Dubai upon paying a small processing fee at the immigration counters. Let our Bangalore tour guides arrange this hassle-free!`,
-    image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80",
-    publishedDate: "2026-06-02",
-    author: "Devasandra Visa Desk",
-    readTime: "4 min read",
-    tags: ["Visa Services", "Dubai", "Thailand", "Travel Rules"]
-  },
-  {
-    id: "honeymoon-1",
-    title: "The Ultimate Honeymoon Escape: Why Bali remains the No.1 choice",
-    slug: "bali-ultimate-honeymoon-escape",
-    category: "Honeymoon Travel",
-    excerpt: "Indulge in private pool villas, spectacular ocean sunsets, cliffside dinners, and spiritual temple tours in Ubud and Seminyak.",
-    content: `Honeymoons are meant to be cherished forever. No other destination blends luxurious private sanctuary, ancient cultural arts, misty deep-green jungles, and pristine golden sand beaches quite like Bali, Indonesia.
+/**
+ * Mobile Sticky Bottom Hotbar
+ */
+export function StickyCallBar() {
+  const openWhatsApp = () => {
+    const text = encodeURIComponent("Hello! I am inquiring direct from your portal. Please share details on flight tickets / customized travel packages.");
+    window.open(`https://wa.me/917899447408?text=${text}`, '_blank');
+  };
 
-At Royal Ride 365 Tours & Travels, we have customized over 1,500 honeymoon loops to Indonesia. Here are the core pillars that turn a standard Bali itinerary into an ethereal romance package:
+  return (
+    <div className="fixed bottom-0 left-0 w-full z-40 bg-white border-t border-slate-100 grid grid-cols-2 shadow-2xl md:hidden" id="mobile-sticky-hotbar">
+      <a
+        href={`tel:${PHONE_PRIMARY}`}
+        className="bg-[#001F5B] text-white py-3.5 flex items-center justify-center gap-2 font-bold hover:bg-[#00143c] text-center text-sm"
+      >
+        <Phone className="w-4 h-4 text-[#D4A017]" />
+        Call Primary
+      </a>
+      <button
+        onClick={openWhatsApp}
+        className="bg-emerald-500 text-white py-3.5 flex items-center justify-center gap-2 font-bold hover:bg-emerald-600 text-center text-sm"
+      >
+        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white">
+          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.734-1.455L0 24zm6.59-4.846c1.6.95 3.1 1.4 4.8 1.4 5.4 0 9.8-4.4 9.8-9.8s-4.4-9.8-9.8-9.8-9.8 4.4-9.8 9.8c0 2 .5 3.8 1.5 5.5l-.9 3.3 3.4-.9V19.15z" />
+        </svg>
+        WhatsApp Now
+      </button>
+    </div>
+  );
+}
 
-* **Private Pool Villas in Ubud:** Wake up overlooking deep, lush green rice terraces and river canyons. We coordinate complimentary flower bath setups, exotic floating breakfasts, and intimate candlelight dinners right by your private infinity pool.
-* **Sunsets at Uluwatu Temple:** Perched on a dramatic 70-meter cliff above the roaring Indian Ocean, Uluwatu hosts the mesmerizing Kecak Fire Dance during sunset.
-* **Nusa Penida Day Tours:** Travel by high-speed cruise boats to experience Kelingking beach (renowned globally as the T-Rex beach) for some breathtaking couple photography.
+/**
+ * Exit Intent Capture Modal
+ */
+export function ExitIntentPopup({ onOpenEnquiry }: { onOpenEnquiry: (dest?: string) => void }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasShown, setHasShown] = useState(false);
 
-Ready to book? Connect with Royal Ride 365 Bangalore today for exclusive couple packages with surprise complimentary inclusions!`,
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80",
-    publishedDate: "2026-05-25",
-    author: "Royal Ride 365 Planners",
-    readTime: "6 min read",
-    tags: ["Bali", "Honeymoon", "Indonesia", "Romantic"]
-  },
-  {
-    id: "budget-1",
-    title: "How to Plan a Luxury Experience on a Budget in Ooty and Coorg",
-    slug: "luxury-budget-ooty-coorg",
-    category: "Budget Travel",
-    excerpt: "Premium hill country travel doesn't need to break the bank. Discover off-season luxury homestays, private cabs, and scenic secret tea gardens.",
-    content: `South India's prominent jewel hill stations—Ooty (Queen of Hill Stations) and Coorg (The Scotland of India)—are favorite weekend retreats. Since they are local to Karnataka, planning them beautifully can save premium transportation costs.
+  useEffect(() => {
+    // Detect mouse leaving window boundary
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (e.clientY < 50 && !hasShown) {
+        setIsOpen(true);
+        setHasShown(true);
+      }
+    };
 
-**1. Travel Mid-Week instead of Weekends:**
-Hotel rates drop up to 45% between Monday and Thursday in Ooty and Coorg, allowing you to secure elite cottage-view stays at standard budget pricing.
+    document.addEventListener('mouseleave', handleMouseLeave);
+    return () => {
+      document.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, [hasShown]);
 
-**2. Private Road Trips from Bangalore:**
-Rather than booking domestic flights or premium overnight sleepers, let Royal Ride 365 arrange our premium, sanitized, private AC vehicles straight from your Ramareddy Layout or Bengaluru home. You pay a combined package rate covering tolls, interstate permits, and professional driver commissions, ensuring zero hidden charges.
+  if (!isOpen) return null;
 
-**3. Homegrown organic coffee & tea trails:**
-Instead of expensive commercial activities, some of the most spectacular misty viewpoints and coffee walks are completely free or cost as little as ₹50. Book with a Bangalore local team that actually knows the terrain.`,
-    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=600&q=80",
-    publishedDate: "2026-06-11",
-    author: "Bangalore Tour Leaders",
-    readTime: "4 min read",
-    tags: ["Ooty", "Coorg", "Budget travel", "Bangalore local"]
-  }
-];
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-fade-in" id="exit-intent-lead">
+      <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative border border-slate-100 flex flex-col pt-8 pb-7 px-6 md:px-8">
+        <button
+          onClick={() => setIsOpen(false)}
+          className="absolute top-4 right-4 bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded-full p-2 transition-colors"
+          aria-label="Close discount popup"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="flex justify-center mb-4">
+          <div className="bg-[#001F5B]/10 p-4 rounded-full">
+            <Award className="w-12 h-12 text-[#D4A017]" />
+          </div>
+        </div>
+
+        <h3 className="text-2xl md:text-3xl font-black text-center text-slate-900 leading-tight">
+          Wait! Don't Miss Out On <br />
+          <span className="text-[#D4A017] tracking-tight">₹2,500 Direct Discount</span>
+        </h3>
+        <p className="text-sm text-center text-slate-500 mt-2">
+          Lock in your first holiday booking with Royal Ride 365 today and claim a premium direct discount. Get a completely customized itinerary, private vehicle, and handpicked hotel selection completely free.
+        </p>
+
+        <div className="bg-amber-500/10 border border-amber-500/20 text-slate-800 text-xs font-bold py-3.5 px-4 rounded-2xl flex items-center justify-between mt-6">
+          <span className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-[#D4A017] shrink-0" />
+            Promo Code: <code className="bg-[#001F5B] text-white tracking-widest px-2 py-1 rounded">ROYAL365</code>
+          </span>
+          <span className="text-[#D4A017] text-xs font-bold uppercase shrink-0">Valid 24 Hrs Only</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 mt-6">
+          <button
+            onClick={() => {
+              setIsOpen(false);
+              onOpenEnquiry("Claim Free Quote Voucher - Promo ROYAL365");
+            }}
+            className="bg-[#D4A017] hover:bg-[#b88c14] text-[#001F5B] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm text-center tracking-tight transition-colors"
+          >
+            Claim Free Quote
+          </button>
+          <a
+            href={`tel:${PHONE_PRIMARY}`}
+            className="bg-[#001F5B] text-white hover:bg-[#00143c] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm text-center tracking-tight flex items-center justify-center gap-1 transition-colors"
+          >
+            <Phone className="w-4 h-4 text-[#D4A017]" />
+            Call Agent
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Newsletter Form Section
+ */
+export function NewsletterSegment() {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      setSubscribed(true);
+      setEmail('');
+    }
+  };
+
+  return (
+    <div className="bg-slate-900 border-y border-slate-800/80 text-white py-12 px-6 sm:px-8 mt-12" id="newsletter-signup-widget">
+      <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <h4 className="text-xl md:text-2xl font-black tracking-tight" style={{ color: '#D4A017' }}>
+            SUBSCRIBE TO OUR EXECUTIVE NEWSLETTER
+          </h4>
+          <p className="text-sm text-slate-400 mt-1">
+            Get early access to exclusive visa waivers, custom travel guides, and luxury packages of Royal Ride 365.
+          </p>
+        </div>
+
+        <div className="w-full md:w-auto shrink-0 min-w-[320px]">
+          {subscribed ? (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 py-3 px-4 rounded-xl flex items-center gap-2 text-sm justify-center">
+              <CheckCircle className="w-5 h-5" />
+              Thank you! You have joined the Royal Club.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex overflow-hidden rounded-xl bg-slate-800 border border-slate-700 p-1">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="bg-transparent border-none text-white text-sm focus:outline-none px-3 py-2 flex-grow placeholder-slate-500"
+              />
+              <button
+                type="submit"
+                className="bg-[#D4A017] hover:bg-[#b88c14] text-slate-900 font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-1 transition-colors whitespace-nowrap"
+              >
+                Join Now
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

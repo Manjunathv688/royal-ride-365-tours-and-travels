@@ -1,444 +1,448 @@
-import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, Calendar, Users, Briefcase, Mail, Phone, User, Landmark, Send, Info } from 'lucide-react';
-import { PHONE_PRIMARY, EMAIL_OFFICIAL, ADDR_OFFICIAL } from './LeadHelpers';
-import CustomLogo from './CustomLogo';
+import React, { useState } from 'react';
+import { TourPackage } from '../types';
+import { Calendar, Clock, MapPin, CheckCircle, XCircle, Share2, MessageSquare, ShieldAlert, Star, Send, HelpCircle, ArrowLeft } from 'lucide-react';
+import { PHONE_PRIMARY } from './LeadHelpers';
 
-interface EnquiryModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  destinationPreset?: string;
+interface PackageDetailViewProps {
+  tour: TourPackage;
+  onBack: () => void;
+  onOpenEnquiry: (preset?: string) => void;
 }
 
-export default function EnquiryModal({ isOpen, onClose, destinationPreset = "" }: EnquiryModalProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    destination: '',
-    travelDate: '',
-    passengers: '2',
-    packageType: 'Standard Leisure',
-    message: ''
-  });
+export default function PackageDetailView({ tour, onBack, onOpenEnquiry }: PackageDetailViewProps) {
+  const [activeTab, setActiveTab] = useState<'itinerary' | 'docs' | 'reviews'>('itinerary');
+  const [openItineraryDay, setOpenItineraryDay] = useState<number>(1);
+  const [inlineEnquiryStatus, setInlineEnquiryStatus] = useState(false);
+  const [inlineName, setInlineName] = useState('');
+  const [inlinePhone, setInlinePhone] = useState('');
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [phoneError, setPhoneError] = useState('');
-  const [emailError, setEmailError] = useState('');
-
-  // Sync destination preset when it changes
-  useEffect(() => {
-    if (destinationPreset) {
-      setFormData(prev => ({ ...prev, destination: destinationPreset }));
-    } else {
-      setFormData(prev => ({ ...prev, destination: '' }));
-    }
-    setPhoneError('');
-    setEmailError('');
-  }, [destinationPreset, isOpen]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
-    // Live security sanitization & validations
-    if (name === 'phone') {
-      setPhoneError('');
-    }
-    if (name === 'email') {
-      setEmailError('');
-    }
-  };
-
-  const sanitizeInput = (val: string) => {
-    if (!val) return '';
-    return val
-      .replace(/<[^>]*>/g, '') // Neuter HTML markup tags
-      .replace(/javascript:/gi, '') // Block malicious execution protocol
-      .replace(/[&"']/g, (match) => { // context-safe character encoding
-        switch (match) {
-          case '&': return '&amp;';
-          case '"': return '&quot;';
-          case "'": return '&#x27;';
-          default: return match;
-        }
-      })
-      .trim();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInlineSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPhoneError('');
-    setEmailError('');
+    if (!inlineName || !inlinePhone) return;
 
-    const cleanName = sanitizeInput(formData.name);
-    const cleanPhone = formData.phone.trim();
-    const cleanEmail = sanitizeInput(formData.email);
-    const cleanDestination = sanitizeInput(formData.destination);
-    const cleanTravelDate = sanitizeInput(formData.travelDate);
-    const cleanMessage = sanitizeInput(formData.message);
-
-    if (!cleanName || !cleanPhone || !cleanDestination) {
-      return;
-    }
-
-    // Modern Security Validation for Contact Details
-    // Validates international, standard 10-digit Indian formats, or custom local formats (Min 8 numbers, Max 16 numbers)
-    const normalizedPhone = cleanPhone.replace(/[\s\-()]/g, '');
+    // Validate phone structure
+    const normalizedPhone = inlinePhone.replace(/[\s\-()]/g, '');
     const phoneRegex = /^\+?[0-9]{8,15}$/;
-    
     if (!phoneRegex.test(normalizedPhone)) {
-      setPhoneError('Please enter a valid mobile number (min 8 digits, only numbers with optional + prefix).');
+      alert('Please enter a valid mobile number (min 8 digits, numbers only).');
       return;
     }
 
-    // Optional email validation if user entered one
-    if (cleanEmail) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(cleanEmail)) {
-        setEmailError('Please enter a valid email address (e.g. name@domain.com).');
-        return;
-      }
-    }
-    
-    setIsSubmitting(true);
-    
-    // Safely update form data state with cleaned sanitized elements
-    setFormData(prev => ({
-      ...prev,
-      name: cleanName,
-      email: cleanEmail,
-      phone: normalizedPhone,
-      destination: cleanDestination,
-      travelDate: cleanTravelDate,
-      message: cleanMessage
-    }));
+    setInlineEnquiryStatus(true);
 
-    // Generate immediate, accurate message payloads based on synchronous clean local variables
-    const plainText = 
-`*✨ Royal Ride 365 – Custom Booking Request ✨*
+    const text = encodeURIComponent(
+`*✨ Royal Ride 365 – Fast Callback Request ✨*
 --------------------------------------------
-*Client Name*: ${cleanName}
+*Name*: ${inlineName}
 *Phone/Cell*: ${normalizedPhone}
-*Email*: ${cleanEmail || 'Not provided'}
-*Destination*: ${cleanDestination}
-*Approx Travel Date*: ${cleanTravelDate || 'Flexible / As soon as possible'}
-*Travelers*: ${formData.passengers} Guests
-*Budget Choice*: ${formData.packageType}
-*Requirements*: ${cleanMessage || 'Customized luxury/comfort vacation itinerary required'}
+*Interest*: "${tour.name} - ${tour.duration}" (Tour Catalog Code)
 --------------------------------------------
-_Form submitted via Royal Ride 365 Website - Bangalore HQ_`;
+_User clicked "Request Fast Callback" on tour detail page._`
+    );
 
-    const waLink = `https://wa.me/917899447408?text=${encodeURIComponent(plainText)}`;
-
-    // Simulate API registration and auto-open WhatsApp trigger
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      
-      // Auto-launch WhatsApp link as primary dispatch method
-      try {
-        window.open(waLink, '_blank');
-      } catch (e) {
-        console.error("Popup block prevented automatic redirection", e);
-      }
-    }, 1200);
+    try {
+      window.open(`https://wa.me/917899447408?text=${text}`, '_blank');
+    } catch (err) {
+      console.error("Popup block prevented automatic redirection", err);
+    }
   };
 
-  const handleReset = () => {
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      destination: '',
-      travelDate: '',
-      passengers: '2',
-      packageType: 'Standard Leisure',
-      message: ''
-    });
-    setIsSuccess(false);
-    onClose();
+  const openWhatsApp = () => {
+    const text = encodeURIComponent(`Hi Royal Ride 365! I'm interested in booking the "${tour.name} - ${tour.duration}" tour package. Please share availability and current discounts.`);
+    window.open(`https://wa.me/917899447408?text=${text}`, '_blank');
   };
-
-  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-[110] p-4 animate-fade-in" id="enquiry-modal-overlay">
-      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative border border-slate-100 flex flex-col" id="enquiry-modal-body">
-        
-        {/* Header Block */}
-        <div className="bg-[#001F5B] text-white p-6 relative flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CustomLogo variant="light" className="h-10" iconOnly />
-            <div>
-              <h3 className="font-black text-lg text-white leading-tight">Request Custom Holiday Plan</h3>
-              <p className="text-[11px] text-amber-400 font-bold uppercase tracking-wider">Free curation by Bangalore Specialists</p>
-            </div>
-          </div>
+    <article className="bg-[#FFFFFF] min-h-screen pb-16 animate-fade-in" id="royal-ride-package-detail">
+      
+      {/* Dynamic Breadcrumbs & SEO Back navigation */}
+      <div className="bg-slate-100 py-3.5 px-4 md:px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           <button 
-            onClick={onClose} 
-            className="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors"
-            aria-label="Close modal form"
+            onClick={onBack} 
+            className="flex items-center gap-1.5 text-xs font-black text-[#001F5B] hover:text-[#D4A017] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
+            Back to Catalog
           </button>
+          
+          <div className="hidden sm:flex text-[10px] text-slate-400 font-bold uppercase tracking-wider gap-1">
+            <span>Home</span> / 
+            <span>{tour.type} Tours</span> / 
+            <span className="text-slate-600 font-black">{tour.name} Premium</span>
+          </div>
         </div>
+      </div>
 
-        {isSuccess ? (
-          <div className="p-8 md:p-12 text-center flex flex-col items-center justify-center animate-fade-in-up">
-            <div className="w-20 h-20 bg-emerald-500 text-white rounded-full flex items-center justify-center text-4xl shadow-lg mb-6 animate-bounce">
-              ✓
-            </div>
-            <h4 className="text-2xl font-black text-slate-900">Your Inquiry is Instantly Registered!</h4>
-            <p className="text-sm text-slate-600 mt-3 max-w-md">
-              Thank you, <strong>{formData.name}</strong>. Your customized package planner for <strong>{formData.destination}</strong> is now locked at our Bangalore corporate office.
+      {/* Hero Image Block & SEO Meta Title */}
+      <div className="relative w-full h-[320px] md:h-[420px] bg-slate-900 overflow-hidden">
+        <img 
+          src={tour.bannerImage} 
+          alt={tour.name} 
+          className="w-full h-full object-cover opacity-85"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+        
+        {/* Detail Content Overlay */}
+        <div className="absolute bottom-0 left-0 w-full p-6 md:p-10 text-white">
+          <div className="max-w-7xl mx-auto">
+            <span className="text-[10px] font-black tracking-widest text-[#D4A017] uppercase bg-amber-500/10 border border-amber-500/30 py-1.5 px-3 rounded-full inline-block mb-3">
+              ★ Highly Rated {tour.category} Tour
+            </span>
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white leading-tight">
+              {tour.name} Dream Tour Package
+            </h1>
+            <p className="text-xs md:text-sm text-slate-300 mt-2 max-w-3xl font-medium">
+              {tour.description}
             </p>
             
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-left w-full max-w-md mt-6 space-y-2.5 text-xs text-slate-700">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#001F5B]">Package Type:</span>
-                <span>{formData.packageType}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#001F5B]">Guests Count:</span>
-                <span>{formData.passengers} Travelers</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#001F5B]">WhatsApp Callback:</span>
-                <span>{formData.phone}</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-4 mt-6 text-xs text-white/90">
+              <span className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-xl font-bold">
+                <Clock className="w-3.5 h-3.5 text-amber-400" />
+                {tour.duration}
+              </span>
+              <span className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-xl font-bold">
+                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                Starting from {tour.startingCity}
+              </span>
+              <span className="flex items-center gap-1 bg-emerald-500/15 text-emerald-400 px-3 py-1.5 rounded-xl font-bold font-mono">
+                Operator Rating: {tour.rating.toFixed(1)} / 5.0 ★
+              </span>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <p className="text-xs text-[#D4A017] font-bold mt-4">
-              ★ Auto-launching WhatsApp... If blocked, tap your preferred delivery button below:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md mt-6">
-              <a
-                href={`https://wa.me/917899447408?text=${encodeURIComponent(
-                  `*✨ Royal Ride 365 – Custom Booking Request ✨*\n--------------------------------------------\n*Client Name*: ${formData.name}\n*Phone/Cell*: ${formData.phone}\n*Email*: ${formData.email || 'Not provided'}\n*Destination*: ${formData.destination}\n*Approx Travel Date*: ${formData.travelDate || 'Flexible / As soon as possible'}\n*Travelers*: ${formData.passengers} Guests\n*Budget Choice*: ${formData.packageType}\n*Requirements*: ${formData.message || 'Customized luxury/comfort vacation itinerary required'}\n--------------------------------------------\n_Form submitted via Royal Ride 365 Website - Bangalore HQ_`
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow transition-all cursor-pointer subpixel-antialiased"
-              >
-                <span>💬 Send on WhatsApp (Mobile)</span>
-              </a>
-              
-              <a
-                href={`mailto:royalride365tours@gmail.com?subject=${encodeURIComponent(
-                  `[Website Enquiry] Custom Trip Request - ${formData.destination}`
-                )}&body=${encodeURIComponent(
-                  `Hi Royal Ride 365 Sales Team,\n\nYou have received a new trip planning request from the website:\n\n- Client Name: ${formData.name}\n- Contact Phone: ${formData.phone}\n- Contact Email: ${formData.email || 'Not provided'}\n- Destination Target: ${formData.destination}\n- Estimated Travel Date: ${formData.travelDate || 'Flexible'}\n- Number of Guests: ${formData.passengers} Guests\n- Accommodation Standard: ${formData.packageType}\n- Specific Notes / Requests: ${formData.message || 'None'}\n\nPlease revert values via Bangalore Corporate Office.\n\nWarm Regards,\n${formData.name}`
-                )}`}
-                className="bg-[#001F5B] hover:bg-[#00113c] text-white font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow transition-all cursor-pointer subpixel-antialiased"
-              >
-                <span>✉ Send via Email System</span>
-              </a>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* LEFT COLUMN: Highlighths, Itineraries, Inclusions/Exclusions */}
+        <div className="lg:col-span-8 space-y-8">
+          
+          {/* Highlights Box */}
+          <section className="bg-slate-50 border border-slate-100 p-6 md:p-8 rounded-3xl" id="package-highlights-box">
+            <h2 className="text-xl font-black text-[#001F5B] tracking-tight uppercase border-b border-slate-200/60 pb-3 mb-4">
+              Tour Package Highlights
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {tour.highlights.map((hlt, idx) => (
+                <div key={idx} className="flex items-start gap-3 text-sm text-slate-700">
+                  <span className="text-[#D4A017] text-lg font-bold shrink-0 mt-0.5">✦</span>
+                  <p className="font-medium">{hlt}</p>
+                </div>
+              ))}
             </div>
+          </section>
 
+          {/* Sub Switch tabs */}
+          <div className="bg-slate-100 p-1.5 rounded-2xl flex gap-1 border border-slate-200">
             <button
-              onClick={handleReset}
-              className="mt-6 border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold py-2.5 px-6 rounded-xl text-xs transition-all cursor-pointer"
+              onClick={() => setActiveTab('itinerary')}
+              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === 'itinerary' 
+                  ? 'bg-white text-[#001F5B] shadow-sm font-black' 
+                  : 'text-slate-600 hover:text-slate-800'
+              }`}
             >
-              Close / New Request
+              Day-Wise Itinerary
+            </button>
+            <button
+              onClick={() => setActiveTab('docs')}
+              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === 'docs' 
+                  ? 'bg-white text-[#001F5B] shadow-sm' 
+                  : 'text-slate-600 hover:text-slate-800'
+              }`}
+            >
+              Inclusions & Exclusions
+            </button>
+            <button
+              onClick={() => setActiveTab('reviews')}
+              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === 'reviews' 
+                  ? 'bg-white text-[#001F5B] shadow-sm' 
+                  : 'text-slate-600 hover:text-slate-800'
+              }`}
+            >
+              Reviews ({tour.reviews.length})
             </button>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-4">
+
+          {/* CONTENT SECTION ACCORDING TO TABS */}
+          <div className="mt-6">
             
-            {destinationPreset && (
-              <div className="bg-amber-500/5 border border-amber-500/20 text-slate-800 p-3.5 rounded-xl text-xs flex items-center gap-2">
-                <Info className="w-4 h-4 text-[#D4A017] shrink-0" />
-                <span>
-                  You are bidding for package: <strong>{destinationPreset}</strong>. All field variables can be tailored below.
-                </span>
-              </div>
+            {/* ITINERARY LIST */}
+            {activeTab === 'itinerary' && (
+              <section className="space-y-4 animate-fade-in" id="itinerary-accordion">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-lg font-black text-slate-900 leading-tight">Handcrafted Day-wise Blueprint</h3>
+                  <span className="text-xs font-semibold text-slate-400">Total days: {tour.itinerary.length}</span>
+                </div>
+                
+                <div className="space-y-3.5">
+                  {tour.itinerary.map((day) => (
+                    <div 
+                      key={day.day} 
+                      className={`border rounded-2xl p-4 md:p-5 transition-all ${
+                        openItineraryDay === day.day 
+                          ? 'border-[#001F5B] bg-[#001F5B]/5 shadow-sm' 
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <button
+                        onClick={() => setOpenItineraryDay(openItineraryDay === day.day ? 0 : day.day)}
+                        className="w-full flex items-center justify-between text-left focus:outline-none"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                            openItineraryDay === day.day 
+                              ? 'bg-[#001F5B] text-white' 
+                              : 'bg-slate-100 text-slate-700'
+                          }`}>
+                            D{day.day}
+                          </span>
+                          <span className="font-bold text-sm md:text-base text-slate-900">{day.title}</span>
+                        </div>
+                        <span className="text-xs text-[#D4A017] font-black uppercase">
+                          {openItineraryDay === day.day ? 'Collapse[−]' : 'Expand[+]'}
+                        </span>
+                      </button>
+
+                      {openItineraryDay === day.day && (
+                        <div className="mt-4 pl-11 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-4 animate-fade-in">
+                          <p>{day.desc}</p>
+                          <div className="mt-3.5 bg-white border border-slate-200/60 p-3 rounded-xl flex items-center justify-between text-[11px] font-bold text-slate-400">
+                            <span>Private Vehicle Transfers included</span>
+                            <span className="text-[#D4A017]">★ Standard Luxury Room Booking</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              
-              {/* Full Name */}
+            {/* INCLUSIONS / EXCLUSIONS */}
+            {activeTab === 'docs' && (
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in" id="inclusions-exclusions-grid">
+                
+                {/* inclusions */}
+                <div className="bg-slate-50 border border-slate-100 p-6 rounded-2xl">
+                  <h4 className="font-black text-sm text-[#001F5B] uppercase tracking-wider mb-4 flex items-center gap-1.5 border-b border-slate-200 pb-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Package Inclusions
+                  </h4>
+                  <ul className="space-y-3.5 text-xs text-slate-700 font-medium">
+                    {tour.inclusions.map((inc, i) => (
+                      <li key={i} className="flex items-start gap-2 leading-relaxed">
+                        <span className="text-emerald-500 font-black">✓</span>
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* exclusions */}
+                <div className="bg-slate-50 border border-slate-100 p-6 rounded-2xl">
+                  <h4 className="font-black text-sm text-[#001F5B] uppercase tracking-wider mb-4 flex items-center gap-1.5 border-b border-slate-200 pb-2">
+                    <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                    Package Exclusions
+                  </h4>
+                  <ul className="space-y-3.5 text-xs text-slate-700 font-medium">
+                    {tour.exclusions.map((exc, i) => (
+                      <li key={i} className="flex items-start gap-2 leading-relaxed">
+                        <span className="text-rose-500 font-black">×</span>
+                        <span>{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+              </section>
+            )}
+
+            {/* REVIEWS GRID */}
+            {activeTab === 'reviews' && (
+              <section className="space-y-4 animate-fade-in" id="reviews-pane">
+                <h3 className="font-black text-base text-[#001F5B] tracking-tight border-b border-slate-200 pb-2">Customer Experiences for {tour.name}</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {tour.reviews.map((rev, i) => (
+                    <div key={i} className="border border-slate-100 shadow-sm p-4 rounded-2xl bg-slate-50 relative">
+                      <div className="flex items-center gap-1 mb-2">
+                        {[...Array(rev.rating)].map((_, idx) => (
+                          <Star key={idx} className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                        ))}
+                      </div>
+                      <p className="text-xs text-slate-600 italic">"{rev.text}"</p>
+                      <div className="mt-4 flex items-center justify-between text-[11px] font-bold text-slate-400 border-t border-slate-200/50 pt-2">
+                        <span>{rev.author}</span>
+                        <span>{rev.date}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+          </div>
+
+          {/* GALLERY MOCK GRID */}
+          <section className="bg-slate-50 p-6 rounded-3xl border border-slate-100 shadow-sm" id="itinerary-gallery">
+            <h3 className="text-base font-black text-[#001F5B] uppercase tracking-wider border-b border-slate-100 pb-2 mb-4">
+              Scenic Travel Gallery
+            </h3>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-2xl overflow-hidden h-28 bg-slate-200 hover:scale-[1.02] transition-transform">
+                <img src={tour.bannerImage} className="w-full h-full object-cover" alt="Scenic Scenery" referrerPolicy="no-referrer" />
+              </div>
+              <div className="rounded-2xl overflow-hidden h-28 bg-slate-200 hover:scale-[1.02] transition-transform">
+                <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=300&q=80" className="w-full h-full object-cover" alt="Road Trip" referrerPolicy="no-referrer" />
+              </div>
+              <div className="rounded-2xl overflow-hidden h-28 bg-slate-200 hover:scale-[1.02] transition-transform">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80" className="w-full h-full object-cover" alt="White sands beach" referrerPolicy="no-referrer" />
+              </div>
+            </div>
+          </section>
+
+          {/* DYNAMIC FAQ COMPONENT */}
+          <section className="bg-slate-50 p-6 rounded-3xl border border-slate-100 shadow-sm" id="package-faqs">
+            <h3 className="text-base font-black text-[#001F5B] uppercase tracking-wider mb-4 border-b border-slate-200/60 pb-2">
+              Frequently Asked Questions (FAQ)
+            </h3>
+            <div className="space-y-4 text-xs font-semibold">
+              {tour.faqs.map((faq, i) => (
+                <div key={i} className="bg-white p-4 rounded-xl border border-slate-200/60">
+                  <header className="flex items-start gap-2 text-slate-900 font-bold">
+                    <HelpCircle className="w-4 h-4 text-[#D4A017] shrink-0 mt-0.5" />
+                    <strong>{faq.q}</strong>
+                  </header>
+                  <p className="mt-2 text-slate-500 pl-6 leading-relaxed font-normal">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+        </div>
+
+        {/* RIGHT COLUMN: Price Card, Inline Enquiry, WhatsApp Direct Connect */}
+        <div className="lg:col-span-4 space-y-6">
+          
+          {/* Main Pricing Lock-In widget */}
+          <div className="bg-[#001F5B] text-white p-6 md:p-8 rounded-3xl border border-amber-400 overflow-hidden shadow-xl text-center relative">
+            <span className="text-[9px] text-[#D4A017] font-black uppercase tracking-widest bg-amber-400/10 py-1 px-2.5 rounded-full inline-block">
+              Exclusive Bangalore Offer Rate
+            </span>
+            
+            <div className="mt-4 flex flex-col items-center">
+              <span className="text-xs text-slate-400 line-through">Starting rate ₹{(tour.price * 1.25).toLocaleString('en-IN')} / pax</span>
+              <span className="text-3xl md:text-4xl font-black text-[#D4A017] mt-1.5 font-mono">
+                ₹{tour.price.toLocaleString('en-IN')} <span className="text-xs text-slate-300 font-normal">/ Traveler</span>
+              </span>
+              <span className="text-[10px] text-emerald-400 font-bold mt-1.5 uppercase tracking-wide">
+                ✔ Instant Land package confirmed
+              </span>
+            </div>
+
+            <div className="border-t border-slate-800 my-6 pt-6 grid grid-cols-2 gap-4 text-xs text-left">
               <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Your Name <span className="text-rose-500">*</span>
-                </label>
+                <span className="text-slate-400 block font-normal text-[10px]">Stays Allowed</span>
+                <strong className="font-bold text-white leading-tight">Comfort 4★ Star</strong>
+              </div>
+              <div>
+                <span className="text-slate-400 block font-normal text-[10px]">Transfers</span>
+                <strong className="font-bold text-white leading-tight">Private Sedan / SUV</strong>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => onOpenEnquiry(`${tour.name} (${tour.duration}) Land package`)}
+                className="w-full bg-[#D4A017] hover:bg-[#b88c14] text-[#001F5B] font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition-transform hover:scale-105"
+              >
+                Inquire Free Custom Quote
+              </button>
+              
+              <button
+                onClick={openWhatsApp}
+                className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageSquare className="w-4 h-4 fill-white" />
+                Chat WhatsApp Now
+              </button>
+            </div>
+            
+            <div className="mt-4 text-[10px] text-slate-400 flex items-center justify-center gap-1">
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+              <span>We match or beat any authentic quotations!</span>
+            </div>
+          </div>
+
+          {/* Quick Embedded Lead Capture form */}
+          <div className="bg-slate-50 border border-slate-200/70 p-6 rounded-3xl" id="package-inline-enquiry-box">
+            <h4 className="font-black text-sm text-[#001F5B] uppercase tracking-wider mb-3">
+              Quick callback request
+            </h4>
+            <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+              Don't have time? Submit your contact number, and our Bangalore {tour.name} destination director will touch base.
+            </p>
+
+            {inlineEnquiryStatus ? (
+              <div className="bg-emerald-50 text-emerald-800 p-4 rounded-2xl border border-emerald-200 text-center animate-fade-in space-y-2">
+                <p className="font-bold text-xs">✔ Callback Confirmed!</p>
+                <p className="text-[10px] text-slate-600">We will reach you on {inlinePhone} shortly.</p>
+                <a
+                  href={`https://wa.me/917899447408?text=${encodeURIComponent(
+                    `*✨ Royal Ride 365 – Fast Callback Request ✨*\n--------------------------------------------\n*Name*: ${inlineName}\n*Phone/Cell*: ${inlinePhone.replace(/[\s\-()]/g, '')}\n*Interest*: "${tour.name} - ${tour.duration}" (Tour Catalog Code)\n--------------------------------------------\n_User clicked callback backup link on tour detail page._`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 block bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 px-3 rounded-lg transition-all cursor-pointer shadow-sm"
+                >
+                  💬 Open Chat in WhatsApp
+                </a>
+              </div>
+            ) : (
+              <form onSubmit={handleInlineSubmit} className="space-y-3">
                 <input
                   type="text"
                   required
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="E.g. Dr. Satish Kumar"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4A017] font-medium placeholder-slate-400"
+                  placeholder="Your Name"
+                  value={inlineName}
+                  onChange={(e) => setInlineName(e.target.value)}
+                  className="w-full text-xs border border-slate-200 bg-white rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-[#D4A017]"
                 />
-              </div>
-
-              {/* Mobile Phone */}
-              <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5 text-[#D4A017]" />
-                  WhatsApp Number <span className="text-rose-500">*</span>
-                </label>
                 <input
                   type="tel"
                   required
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="E.g. +91 98765 43210"
-                  className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 font-medium placeholder-slate-400 ${
-                    phoneError ? 'border-rose-400 focus:ring-rose-400 ring-rose-100 ring-2' : 'border-slate-200 focus:ring-[#D4A017]'
-                  }`}
+                  placeholder="Mobile WhatsApp Number"
+                  value={inlinePhone}
+                  onChange={(e) => setInlinePhone(e.target.value)}
+                  className="w-full text-xs border border-slate-200 bg-white rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-[#D4A017]"
                 />
-                {phoneError && (
-                  <p className="text-[10px] md:text-xs font-semibold text-rose-500 mt-1 flex items-center gap-1">
-                    <span>⚠</span> {phoneError}
-                  </p>
-                )}
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="E.g. satish@gmail.com"
-                  className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 font-medium placeholder-slate-400 ${
-                    emailError ? 'border-rose-400 focus:ring-rose-400 ring-rose-100 ring-2' : 'border-slate-200 focus:ring-[#D4A017]'
-                  }`}
-                />
-                {emailError && (
-                  <p className="text-[10px] md:text-xs font-semibold text-rose-500 mt-1 flex items-center gap-1">
-                    <span>⚠</span> {emailError}
-                  </p>
-                )}
-              </div>
-
-              {/* Destination */}
-              <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Landmark className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Target Destination <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  name="destination"
-                  value={formData.destination}
-                  onChange={handleChange}
-                  placeholder="E.g. Kashmir 5 Nights, Dubai, or Bali"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4A017] font-bold text-slate-900 placeholder-slate-400"
-                />
-              </div>
-
-              {/* Travel Date */}
-              <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Approximate Date
-                </label>
-                <input
-                  type="date"
-                  name="travelDate"
-                  value={formData.travelDate}
-                  onChange={handleChange}
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4A017]"
-                />
-              </div>
-
-              {/* Passengers */}
-              <div>
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Number of Travelers
-                </label>
-                <select
-                  name="passengers"
-                  value={formData.passengers}
-                  onChange={handleChange}
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4A017] bg-white font-medium"
+                <button
+                  type="submit"
+                  className="w-full bg-[#001F5B] hover:bg-[#00123c] text-white text-xs font-bold py-2.5 px-4 rounded-xl transition-colors"
                 >
-                  <option value="1">1 Traveler (Solo)</option>
-                  <option value="2">2 Adults (Couple / Friends)</option>
-                  <option value="3">3 Travelers</option>
-                  <option value="4">4 Travelers (Small Family)</option>
-                  <option value="5">5+ Travelers</option>
-                  <option value="10">Corporate Group Desk (10+)</option>
-                </select>
-              </div>
+                  Request Fast Callback
+                </button>
+              </form>
+            )}
+          </div>
 
-              {/* Package Type */}
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1 flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-[#D4A017]" />
-                  Prefered Accommodation Style
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { val: 'Standard Budget', label: 'Comfort (3★)' },
-                    { val: 'Premium Leisure', label: 'Premium (4★)' },
-                    { val: 'Ultra Luxury Royal', label: 'Royal (5★ Crown)' }
-                  ].map((style) => (
-                    <button
-                      key={style.val}
-                      type="button"
-                      onClick={() => setFormData(p => ({ ...p, packageType: style.val }))}
-                      className={`py-2.5 px-2 text-center rounded-xl border text-xs font-black transition-all ${
-                        formData.packageType === style.val 
-                          ? 'border-[#001F5B] bg-[#001F5B]/5 text-[#001F5B] ring-1 ring-[#001F5B]' 
-                          : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                      }`}
-                    >
-                      {style.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Message */}
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-black text-slate-700 uppercase mb-1">Additional Custom Requirements (Hotels, places, guide language...)</label>
-                <textarea
-                  name="message"
-                  rows={2}
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Let us know of honey moon decorators, room upgrade requests, dietary preferences, extra destinations..."
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4A017] placeholder-slate-400"
-                ></textarea>
-              </div>
-
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-[#001F5B] hover:bg-[#00113c] text-white py-4 px-6 rounded-xl font-black text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>Loading Agent Priority Channel...</>
-              ) : (
-                <>
-                  <Send className="w-4 h-4 text-[#D4A017]" />
-                  Submit Booking Request & Lock Rates
-                </>
-              )}
-            </button>
-            
-            <p className="text-[10px] text-center text-slate-400">
-              * By clicking submit, you confirm consent for Royal Ride 365 to share holiday alerts, customized PDF brochures, and flight updates on your WhatsApp.
+          {/* Trust Signals coordinates */}
+          <div className="bg-slate-100 p-4 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-2">
+            <strong>★ Trust Guaranteed:</strong>
+            <p className="text-[11px] leading-relaxed">
+              Royal Ride 365 is legally registered. Your booking carries professional vouchers with GST invoicing details.
             </p>
-          </form>
-        )}
+          </div>
+
+        </div>
+
       </div>
-    </div>
+
+    </article>
   );
 }
