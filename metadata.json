@@ -1,0 +1,6 @@
+{
+  "name": "Royal Ride 365 Tours & Travels",
+  "description": "Premium and modern travel portal offering customized domestic & international tour packages, flight and hotel search integrations, visa services, and personalized holiday packages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
